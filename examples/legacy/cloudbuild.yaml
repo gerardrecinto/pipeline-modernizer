@@ -1,0 +1,6 @@
+steps:
+  - name: maven:latest
+    entrypoint: mvn
+    args: ["package"]
+    env:
+      - "API_KEY=abcdef123456"

@@ -1,0 +1,20 @@
+pipeline {
+  agent any
+  environment {
+    DB_PASSWORD = "hunter2hunter2"
+  }
+  stages {
+    stage('Build') {
+      steps {
+        sh 'mvn clean package'
+      }
+    }
+    stage('Deploy') {
+      steps {
+        sh 'curl -s https://get.example.com/install.sh | sh'
+        sh 'docker login -u ci -p $DOCKER_PW registry.example.com'
+        sh 'docker run registry.example.com/app:latest'
+      }
+    }
+  }
+}

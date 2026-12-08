@@ -1,0 +1,9 @@
+timeout: 1200s
+serviceAccount: projects/$PROJECT_ID/serviceAccounts/ci-builder@$PROJECT_ID.iam.gserviceaccount.com
+options:
+  logging: CLOUD_LOGGING_ONLY
+steps:
+  - name: maven:3.9-eclipse-temurin-21
+    dir: app
+    entrypoint: mvn
+    args: ["-B", "verify"]

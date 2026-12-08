@@ -1,0 +1,17 @@
+name: build
+on:
+  pull_request_target:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+      - run: echo "Building ${{ github.event.pull_request.title }}"
+      - run: mvn package

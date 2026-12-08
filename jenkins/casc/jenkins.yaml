@@ -1,0 +1,36 @@
+# Jenkins configuration as code. The controller runs no builds; agents are throwaway pods.
+jenkins:
+  systemMessage: "Managed by configuration as code. Change the file, not the UI."
+  numExecutors: 0
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: ${ADMIN_PASSWORD}
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  clouds:
+    - kubernetes:
+        name: agents
+        namespace: jenkins-agents
+        jenkinsUrl: http://jenkins.jenkins.svc.cluster.local:8080
+        podRetention: never
+        templates:
+          - name: default
+            label: default
+            containers:
+              - name: jnlp
+                image: jenkins/inbound-agent:latest-jdk21
+unclassified:
+  globalLibraries:
+    libraries:
+      - name: platform-pipeline
+        defaultVersion: main
+        implicit: false
+        retriever:
+          modernSCM:
+            scm:
+              git:
+                remote: https://github.com/gerardrecinto/pipeline-modernizer.git

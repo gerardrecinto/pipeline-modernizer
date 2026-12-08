@@ -1,0 +1,6 @@
+@Library('platform-pipeline@main') _
+
+javaServicePipeline(
+  image: 'ghcr.io/gerardrecinto/demo-service',
+  jdk: '21'
+)

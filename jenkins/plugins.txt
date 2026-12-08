@@ -1,0 +1,6 @@
+configuration-as-code
+kubernetes
+workflow-aggregator
+git
+junit
+credentials-binding

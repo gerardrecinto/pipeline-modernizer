@@ -1,0 +1,37 @@
+# dev and staging sync on every commit. prod shows OutOfSync until a person presses sync.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: demo-service
+  namespace: argocd
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - env: dev
+          - env: staging
+          - env: prod
+  template:
+    metadata:
+      name: demo-service-{{ .env }}
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/gerardrecinto/pipeline-modernizer.git
+        targetRevision: main
+        path: deploy/overlays/{{ .env }}
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: demo-{{ .env }}
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+  templatePatch: |
+    {{- if ne .env "prod" }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+    {{- end }}

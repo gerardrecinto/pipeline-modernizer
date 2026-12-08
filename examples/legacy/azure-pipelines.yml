@@ -1,0 +1,7 @@
+pool:
+  vmImage: ubuntu-latest
+steps:
+  - script: curl -sL https://get.example.com/tool.sh | bash
+  - script: mvn package
+    env:
+      NEXUS_TOKEN: "abcd1234efgh5678"
