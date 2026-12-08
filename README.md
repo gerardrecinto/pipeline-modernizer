@@ -1,5 +1,7 @@
 # pipeline-modernizer
 
+**Live site: [https://gerardrecinto.github.io/pipeline-modernizer/](https://gerardrecinto.github.io/pipeline-modernizer/)**
+
 Find what is wrong with a CI/CD estate, measure it, and a worked modern target: a Jenkins shared library, Jenkins as code, ephemeral Kubernetes agents and Argo CD promotion. The same Java build is also written for GitHub Actions, Azure Pipelines and Cloud Build.
 
 ```

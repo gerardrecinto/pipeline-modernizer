@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pipeline-modernizer: assess and modernize CI/CD</title><meta name="description" content="Assess Jenkins, GitHub Actions, Azure Pipelines and Cloud Build definitions, measure delivery, and a worked Jenkins and Argo CD target.">
+<style>
+:root{--bg:#fff;--fg:#14171a;--mut:#5b6670;--line:#dfe4e8;--card:#f6f8fa;--acc:#0a5bd3;--ok:#0f7a3d;--bad:#b3261e;--code:#eef1f4}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1114;--fg:#e8ecef;--mut:#93a0ab;--line:#262c32;--card:#161b20;--acc:#6aa8ff;--ok:#4cc37e;--bad:#ff7b72;--code:#1c2229}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:2.2rem;line-height:1.15;margin:0 0 10px}h2{font-size:1.35rem;margin:44px 0 12px;border-top:1px solid var(--line);padding-top:24px}
+p{margin:0 0 12px}.lead{font-size:1.15rem;color:var(--mut);max-width:720px}
+a{color:var(--acc)}code,pre{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);border-radius:6px}
+code{padding:1px 5px}pre{padding:12px 14px;overflow:auto;margin:0 0 12px}pre code{padding:0;background:none}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.btn{display:inline-block;padding:9px 16px;border-radius:8px;border:1px solid var(--line);text-decoration:none;font-weight:600;background:var(--card);color:var(--fg)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 16px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}.mut{color:var(--mut)}
+label{display:inline-block;margin:4px 14px 4px 0;font-size:14px}input[type=number]{width:80px;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+button{font:inherit;cursor:pointer;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}button:hover{border-color:var(--acc)}
+textarea,select{width:100%;font:13px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.chip{padding:3px 9px;border-radius:99px;border:1px solid var(--line);font-size:13px;background:var(--bg)}.chip.q{border-color:var(--ok);color:var(--ok);font-weight:700}
+.small{font-size:13px}footer{margin-top:48px;color:var(--mut);font-size:14px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style></head><body><main>
+
+<h1>pipeline-modernizer</h1>
+<p class="lead">Find what is wrong with a CI/CD estate, measure it, and a worked modern target: a Jenkins shared library, Jenkins as code, ephemeral Kubernetes agents and Argo CD promotion. The same Java build is written for Jenkins, GitHub Actions, Azure Pipelines and Cloud Build.</p>
+<div class="btns"><a class="btn p" href="https://github.com/gerardrecinto/pipeline-modernizer">View on GitHub</a><a class="btn" href="#check">Check a pipeline</a></div>
+<pre><code>python3 -m pipelinectl assess examples/legacy   # 28 findings, score 0
+python3 -m pipelinectl assess examples/modern   # score 100</code></pre>
+
+<h2 id="check">Check a pipeline in your browser</h2>
+<p>Paste a Jenkinsfile or a GitHub Actions workflow. This page runs a subset of the rules in your browser and sends nothing anywhere. The CLI has all of them, for Azure Pipelines and Cloud Build too.</p>
+<p><button data-ex="jl">Legacy Jenkinsfile</button> <button data-ex="gl">Legacy workflow</button> <button data-ex="jm">Modern Jenkinsfile</button></p>
+<textarea id="src" rows="12" spellcheck="false" aria-label="Pipeline source"></textarea>
+<p><button id="run">Check</button> <span id="score" class="mut"></span></p>
+<div id="out"></div>
+
+<h2>Build duration, last 30 days (synthetic history)</h2>
+<p>The median build time per day from <code>pipelinectl metrics</code> on a synthetic history of 360 builds, with a slow dependency added on day 15. Overall: success rate 90%, duration p50 10.9 min and p95 16.6 min, median time to recover 239 min. Real history comes from the Jenkins API.</p>
+<div class="card"><svg viewBox="0 0 820 220" role="img" aria-label="Median build duration by day: about 9.5 minutes for 15 days, then about 15.5 minutes" style="width:100%;height:auto"><line x1="36" y1="184" x2="784" y2="184" stroke="currentColor" opacity=".3"/><line x1="36" y1="36" x2="36" y2="184" stroke="currentColor" opacity=".3"/><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="36.0,102.1 61.8,102.1 87.6,105.5 113.4,111.2 139.2,101.3 165.0,107.1 190.8,107.1 216.6,107.1 242.3,101.3 268.1,103.8 293.9,100.5 319.7,100.5 345.5,108.8 371.3,106.3 397.1,103.8 422.9,63.3 448.7,55.8 474.5,58.3 500.3,60.0 526.1,60.0 551.9,56.7 577.7,52.5 603.4,59.2 629.2,57.5 655.0,59.2 680.8,58.3 706.6,63.3 732.4,61.6 758.2,64.9 784.0,53.4"/><text x="36" y="210" font-size="12" fill="currentColor">day 0</text><text x="754" y="210" font-size="12" fill="currentColor">day 29</text><text x="4" y="40" font-size="12" fill="currentColor">18 min</text></svg></div>
+
+<h2>Same pipeline in four tools</h2>
+<table>
+<tr><th>Concept</th><th>Jenkins</th><th>GitHub Actions</th><th>Azure Pipelines</th><th>Cloud Build</th></tr>
+<tr><td>Time limit</td><td><code>options { timeout }</code></td><td><code>timeout-minutes</code></td><td><code>timeoutInMinutes</code></td><td><code>timeout</code></td></tr>
+<tr><td>Reuse</td><td>shared library</td><td>reusable workflow</td><td>template</td><td>substitutions</td></tr>
+<tr><td>Least privilege</td><td>credentials binding</td><td><code>permissions:</code></td><td>service connection</td><td><code>serviceAccount</code></td></tr>
+<tr><td>Cancel old runs</td><td><code>disableConcurrentBuilds</code></td><td><code>concurrency</code></td><td><code>batch</code></td><td>not built in</td></tr>
+</table>
+
+<h2>Decisions</h2>
+<table>
+<tr><th>Choice</th><th>Instead of</th><th>Cost</th></tr>
+<tr><td>Keep Jenkins and modernize it</td><td>Rewrite on another platform</td><td>Controller upkeep and plugin patching</td></tr>
+<tr><td>Controller as code, zero executors</td><td>Click-configured controller</td><td>Some settings only exist in the UI</td></tr>
+<tr><td>Ephemeral Kubernetes agents</td><td>Static VMs</td><td>10 to 30 seconds of pod start, caches need a plan</td></tr>
+<tr><td>One shared library step</td><td>Copied template Jenkinsfiles</td><td>A library bug hits everyone, so it needs tests and versions</td></tr>
+<tr><td>Argo CD pull deploys, CI commits a tag</td><td>Jenkins applies to the cluster</td><td>An extra path to maintain, a sync delay</td></tr>
+</table>
+
+<h2>What is verified</h2>
+<p>14 Python tests on the rules, metrics and promotion, <code>mvn verify</code> on the sample service, and <code>kubectl kustomize</code> for all three overlays. CI runs them.</p>
+<p><strong>Not verified:</strong> the Groovy library, Jenkins as code file and Argo CD manifests have not run against a live Jenkins or Argo CD, and the Cloud Build and Azure files have not run on those services. The image in the manifests is a placeholder. The rules are text checks, not a Groovy parser.</p>
+
+<footer>Source and tests: <a href="https://github.com/gerardrecinto/pipeline-modernizer">github.com/gerardrecinto/pipeline-modernizer</a>. MIT licensed.</footer>
+</main><script>
+const $=id=>document.getElementById(id);
+const EX={
+jl:`pipeline {
+  agent any
+  environment {
+    DB_PASSWORD = "hunter2hunter2"
+  }
+  stages {
+    stage('Build') { steps { sh 'mvn clean package' } }
+    stage('Deploy') {
+      steps {
+        sh 'curl -s https://get.example.com/install.sh | sh'
+        sh 'docker login -u ci -p $DOCKER_PW registry.example.com'
+        sh 'docker run registry.example.com/app:latest'
+      }
+    }
+  }
+}`,
+gl:`name: build
+on:
+  pull_request_target:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.pull_request.head.sha }}
+      - run: echo "Building \${{ github.event.pull_request.title }}"
+      - run: mvn package`,
+jm:`@Library('platform-pipeline@main') _
+
+javaServicePipeline(
+  image: 'ghcr.io/gerardrecinto/demo-service',
+  jdk: '21'
+)`};
+const W={high:10,medium:4,low:1};
+function line(t,rx){const m=rx.exec(t);return m?t.slice(0,m.index).split('\n').length:1}
+function jenkins(t){const o=[];const lib=/@Library\s*\(/.test(t);const decl=/^\s*pipeline\s*\{/m.test(t);
+ if(/agent\s+any\b/.test(t))o.push(['J001','medium',line(t,/agent\s+any/),'agent any: results depend on whichever machine is free','Use a labelled agent or a Kubernetes pod template with a pinned image.']);
+ if(decl&&!lib){if(!/timeout\(/.test(t))o.push(['J002','medium',1,'no timeout: a hung build holds an executor','options { timeout(time: 30, unit: \'MINUTES\') }']);
+  if(!/buildDiscarder|logRotator/.test(t))o.push(['J003','low',1,'no build retention','options { buildDiscarder(logRotator(numToKeepStr: \'30\')) }']);
+  if(/deploy/i.test(t)&&!/disableConcurrentBuilds/.test(t))o.push(['J004','medium',1,'deploy pipeline can run twice at once','options { disableConcurrentBuilds() }'])}
+ const sec=/(password|passwd|token|secret|api[_-]?key)\s*[:=]\s*(?!credentials\b|secrets\b|env\b|\$|true\b|false\b)['"]?[^'"\s$()]{8,}/i;
+ if(sec.test(t))o.push(['J005','high',line(t,sec),'credential written in the Jenkinsfile','Use credentials(\'id\') or withCredentials.']);
+ const pipe=/curl[^\n|]*\|\s*(sudo\s+)?(ba)?sh\b/;
+ if(pipe.test(t))o.push(['J006','high',line(t,pipe),'pipes a download into a shell','Download, verify a checksum, then run.']);
+ if(/docker\s+login[^\n]*\s-p\s/.test(t))o.push(['J012','high',line(t,/docker\s+login/),'docker login with the password on the command line','Use --password-stdin with withCredentials.']);
+ const lat=/[\w./-]+:latest\b/;if(lat.test(t))o.push(['J008','medium',line(t,lat),'image pinned to :latest','Pin a version tag or a digest.']);
+ return o}
+function github(t){const o=[];
+ const re=/uses:\s*([^\s#]+)/g;let m;while((m=re.exec(t))){const u=m[1];if(!u.startsWith('./')&&!/@[0-9a-f]{40}$/.test(u))o.push(['G001','medium',t.slice(0,m.index).split('\n').length,u+' is not pinned to a commit SHA','Pin to the full commit SHA.'])}
+ if(!/^permissions:/m.test(t)&&!/^\s+permissions:/m.test(t))o.push(['G002','medium',1,'no permissions block: the token gets the repository default','permissions: contents: read']);
+ if(!/timeout-minutes/.test(t))o.push(['G004','medium',1,'job has no timeout-minutes (default is 360)','timeout-minutes: 20']);
+ if(/pull_request_target/.test(t)&&/pull_request\.head/.test(t))o.push(['G005','high',line(t,/pull_request_target/),'pull_request_target checks out the PR head: untrusted code with secrets','Use pull_request, or keep the privileged job away from PR code.']);
+ const inj=/run:[^\n]*\$\{\{\s*github\.event\.[\w.]*(title|body|message|name|ref|label)\b/;
+ if(inj.test(t))o.push(['G007','high',line(t,inj),'event field interpolated into a shell command: script injection','Pass it through env: and read it as a shell variable.']);
+ return o}
+function esc(x){return x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function run(){const t=$('src').value;const f=/^\s*jobs:/m.test(t)?github(t):jenkins(t);
+ const s=Math.max(0,100-f.reduce((a,x)=>a+W[x[1]],0));
+ $('score').textContent=`score ${s}/100, ${f.length} findings`;
+ $('out').innerHTML=f.length?`<table><thead><tr><th>Severity</th><th>Rule</th><th>Line</th><th>Finding and fix</th></tr></thead><tbody>${f.map(x=>`<tr><td class="${x[1]==='high'?'bad':''}">${x[1]}</td><td>${x[0]}</td><td>${x[2]}</td><td>${esc(x[3])}<br><span class="small mut">fix: ${esc(x[4])}</span></td></tr>`).join('')}</tbody></table>`:'<p class="ok">No findings from these rules.</p>'}
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{$('src').value=EX[b.dataset.ex];run()});
+$('run').onclick=run;$('src').value=EX.jl;run();
+</script></body></html>
