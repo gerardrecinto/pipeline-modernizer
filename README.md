@@ -50,4 +50,6 @@ python3 -m pipelinectl metrics /tmp/builds.json --sample && python3 -m pipelinec
 
 Not verified: the Groovy library, JCasC file and Argo CD ApplicationSet have not run against a live Jenkins or Argo CD, and the Cloud Build and Azure Pipelines files have not run on those services. The image `ghcr.io/gerardrecinto/demo-service` is a placeholder and is not published, so the manifests show the flow but would not start a pod. The rules are static text checks that catch common mistakes, not a full parser of Groovy.
 
+Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md). Good first issues are labelled.
+
 MIT licensed.
