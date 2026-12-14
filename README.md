@@ -11,6 +11,8 @@ python3 -m pipelinectl assess examples/modern       # clean
 python3 -m pipelinectl metrics /tmp/builds.json --sample && python3 -m pipelinectl metrics /tmp/builds.json
 ```
 
+With Docker and the [Dagger CLI](https://docs.dagger.io/install): `dagger call check` runs the Java build, the tests and the assessment in containers.
+
 ## What is in it
 
 | Path | What |
@@ -19,6 +21,7 @@ python3 -m pipelinectl metrics /tmp/builds.json --sample && python3 -m pipelinec
 | `vars/javaServicePipeline.groovy` | Jenkins shared library step: Kubernetes pod agent, timeout, retention, no concurrent deploys, tests, image build with Kaniko, promotion commit |
 | `jenkins/` | JCasC file, plugin list, controller Dockerfile: zero executors, agent pods, library registered |
 | `deploy/` | Kustomize base and dev, staging, prod overlays; Argo CD ApplicationSet with auto sync for dev and staging, manual for prod |
+| `dagger/` | A Dagger module (Go): `verify`, `test`, `assess`, `jar` and `check`, which runs the first three in parallel. Same containers on a laptop and in CI, with Maven and pip caches. |
 | `examples/legacy`, `examples/modern` | The same service badly and well in four CI tools; tests assert the first is flagged and the second is clean |
 | `app/` | Small Java 17 service with JUnit tests the pipelines build |
 | `docs/ASSESSMENT.md` | How to assess an estate in a week: inventory, measure, interview, whiteboard |
