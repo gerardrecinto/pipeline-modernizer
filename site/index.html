@@ -40,13 +40,13 @@ python3 -m pipelinectl assess examples/modern   # score 100</code></pre>
 <p>The median build time per day from <code>pipelinectl metrics</code> on a synthetic history of 360 builds, with a slow dependency added on day 15. Overall: success rate 90%, duration p50 10.9 min and p95 16.6 min, median time to recover 239 min. Real history comes from the Jenkins API.</p>
 <div class="card"><svg viewBox="0 0 820 220" role="img" aria-label="Median build duration by day: about 9.5 minutes for 15 days, then about 15.5 minutes" style="width:100%;height:auto"><line x1="36" y1="184" x2="784" y2="184" stroke="currentColor" opacity=".3"/><line x1="36" y1="36" x2="36" y2="184" stroke="currentColor" opacity=".3"/><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="36.0,102.1 61.8,102.1 87.6,105.5 113.4,111.2 139.2,101.3 165.0,107.1 190.8,107.1 216.6,107.1 242.3,101.3 268.1,103.8 293.9,100.5 319.7,100.5 345.5,108.8 371.3,106.3 397.1,103.8 422.9,63.3 448.7,55.8 474.5,58.3 500.3,60.0 526.1,60.0 551.9,56.7 577.7,52.5 603.4,59.2 629.2,57.5 655.0,59.2 680.8,58.3 706.6,63.3 732.4,61.6 758.2,64.9 784.0,53.4"/><text x="36" y="210" font-size="12" fill="currentColor">day 0</text><text x="754" y="210" font-size="12" fill="currentColor">day 29</text><text x="4" y="40" font-size="12" fill="currentColor">18 min</text></svg></div>
 
-<h2>Same pipeline in four tools</h2>
+<h2>Same pipeline in five tools</h2>
 <table>
-<tr><th>Concept</th><th>Jenkins</th><th>GitHub Actions</th><th>Azure Pipelines</th><th>Cloud Build</th></tr>
-<tr><td>Time limit</td><td><code>options { timeout }</code></td><td><code>timeout-minutes</code></td><td><code>timeoutInMinutes</code></td><td><code>timeout</code></td></tr>
-<tr><td>Reuse</td><td>shared library</td><td>reusable workflow</td><td>template</td><td>substitutions</td></tr>
-<tr><td>Least privilege</td><td>credentials binding</td><td><code>permissions:</code></td><td>service connection</td><td><code>serviceAccount</code></td></tr>
-<tr><td>Cancel old runs</td><td><code>disableConcurrentBuilds</code></td><td><code>concurrency</code></td><td><code>batch</code></td><td>not built in</td></tr>
+<tr><th>Concept</th><th>Jenkins</th><th>GitHub Actions</th><th>GitLab CI</th><th>Azure Pipelines</th><th>Cloud Build</th></tr>
+<tr><td>Time limit</td><td><code>options { timeout }</code></td><td><code>timeout-minutes</code></td><td><code>timeout</code></td><td><code>timeoutInMinutes</code></td><td><code>timeout</code></td></tr>
+<tr><td>Reuse</td><td>shared library</td><td>reusable workflow</td><td><code>include</code>, <code>extends</code></td><td>template</td><td>substitutions</td></tr>
+<tr><td>Least privilege</td><td>credentials binding</td><td><code>permissions:</code></td><td>masked, protected variables</td><td>service connection</td><td><code>serviceAccount</code></td></tr>
+<tr><td>Cancel old runs</td><td><code>disableConcurrentBuilds</code></td><td><code>concurrency</code></td><td><code>interruptible</code></td><td><code>batch</code></td><td>not built in</td></tr>
 </table>
 
 <h2>Decisions</h2>

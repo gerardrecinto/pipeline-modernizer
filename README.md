@@ -2,7 +2,7 @@
 
 **Live site: [https://gerardrecinto.github.io/pipeline-modernizer/](https://gerardrecinto.github.io/pipeline-modernizer/)**
 
-Find what is wrong with a CI/CD estate, measure it, and a worked modern target: a Jenkins shared library, Jenkins as code, ephemeral Kubernetes agents and Argo CD promotion. The same Java build is also written for GitHub Actions, Azure Pipelines and Cloud Build.
+Find what is wrong with a CI/CD estate, measure it, and a worked modern target: a Jenkins shared library, Jenkins as code, ephemeral Kubernetes agents and Argo CD promotion. The same Java build is also written for GitHub Actions (with a reusable workflow), GitLab CI, Azure Pipelines, Cloud Build and Dagger.
 
 ```
 python3 -m pip install pyyaml pytest
@@ -17,12 +17,13 @@ With Docker and the [Dagger CLI](https://docs.dagger.io/install): `dagger call c
 
 | Path | What |
 |---|---|
-| `pipelinectl/` | `assess` (Jenkinsfile, GitHub Actions, Azure Pipelines, Cloud Build rules), `metrics` (success rate, p50 and p95 duration, time to recover from a Jenkins build history), `promote` (bump an image tag in a kustomize overlay) |
+| `pipelinectl/` | `assess` (Jenkinsfile, GitHub Actions, GitLab CI, Azure Pipelines, Cloud Build rules), `metrics` (success rate, p50 and p95 duration, time to recover from a Jenkins build history, optional Prometheus text output), `promote` (bump an image tag in a kustomize overlay) |
 | `vars/javaServicePipeline.groovy` | Jenkins shared library step: Kubernetes pod agent, timeout, retention, no concurrent deploys, tests, image build with Kaniko, promotion commit |
 | `jenkins/` | JCasC file, plugin list, controller Dockerfile: zero executors, agent pods, library registered |
+| `deploy/helm/`, `deploy/observability/` | A Helm chart for the service, Prometheus alert rules and a Grafana dashboard for the delivery metrics (`pipelinectl metrics --prometheus` feeds them) |
 | `deploy/` | Kustomize base and dev, staging, prod overlays; Argo CD ApplicationSet with auto sync for dev and staging, manual for prod |
-| `dagger/` | A Dagger module (Go): `verify`, `test`, `assess`, `jar` and `check`, which runs the first three in parallel. Same containers on a laptop and in CI, with Maven and pip caches. |
-| `examples/legacy`, `examples/modern` | The same service badly and well in four CI tools; tests assert the first is flagged and the second is clean |
+| `dagger/` | A Dagger module (Go). `check` runs in parallel: `verify` (Maven), `test`, `assess`, `helm` (lint and render), `observability` (promtool), `scan` (Trivy: dependencies, secrets, Dockerfile, Helm and Kubernetes misconfiguration), `sast` (Semgrep) and `scan-image` (Trivy on the built image). Also `image` and `jar`. Same containers on a laptop and in CI, with caches. |
+| `examples/legacy`, `examples/modern` | The same service badly and well in five CI tools; tests assert the first is flagged and the second is clean |
 | `app/` | Small Java 17 service with JUnit tests the pipelines build |
 | `docs/ASSESSMENT.md` | How to assess an estate in a week: inventory, measure, interview, whiteboard |
 | `docs/DESIGN.md` | Target architecture, each decision with its alternative and cost, migration phases, tool concept mapping |
@@ -39,7 +40,7 @@ With Docker and the [Dagger CLI](https://docs.dagger.io/install): `dagger call c
 | Kubernetes, containers | agent pods, Kaniko image build, kustomize overlays |
 | Git workflows and release strategy | trunk-based decision and hotfix path in `docs/DESIGN.md`, promotion by commit |
 | Bash, Python, Groovy, scripting | `pipelinectl` (Python), library (Groovy) |
-| Java builds | `app/`, `mvn -B verify` in all four tools |
+| Java builds | `app/`, `mvn -B verify` in all five tools |
 | Pipeline metrics and reliability tracking | `pipelinectl metrics` |
 | Security and consistency across teams | secret, pipe-to-shell, unpinned action and permission rules; policy lives once in the library |
 | Document designs and standards | `docs/` |

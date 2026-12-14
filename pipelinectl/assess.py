@@ -17,6 +17,8 @@ def kind_of(path):
         return "azure"
     if name in ("cloudbuild.yaml", "cloudbuild.yml"):
         return "cloudbuild"
+    if name == ".gitlab-ci.yml":
+        return "gitlab"
     return None
 
 

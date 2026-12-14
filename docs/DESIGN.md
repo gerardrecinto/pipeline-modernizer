@@ -31,17 +31,17 @@ All rows are design choices. The Jenkins library, the Argo CD manifests and the 
 4. **Deploy by pull (weeks 6 to 10).** Argo CD for one service, then the rest. Remove cluster credentials from Jenkins last.
 5. **Observe.** `pipelinectl metrics` weekly per team. Success rate, p95 duration and recovery time are the three that matter.
 
-## Same pipeline in four tools
-`examples/modern/` has the Java build and test in Jenkins (via the library), GitHub Actions, Azure Pipelines and Cloud Build. They exist to show the concepts line up:
+## Same pipeline in five tools
+`examples/modern/` has the Java build and test in Jenkins (via the library), GitHub Actions, GitLab CI, Azure Pipelines and Cloud Build. They exist to show the concepts line up:
 
-| Concept | Jenkins | GitHub Actions | Azure Pipelines | Cloud Build |
-|---|---|---|---|---|
-| Run definition | Jenkinsfile | workflow YAML | azure-pipelines.yml | cloudbuild.yaml |
-| Where it runs | agent, Kubernetes pod | runs-on | pool | worker pool, builder images |
-| Time limit | `options { timeout }` | `timeout-minutes` | `timeoutInMinutes` | `timeout` |
-| Reuse | shared library | reusable workflow, composite action | template | substitutions, separate files |
-| Least privilege | credentials binding | `permissions:` | service connection | `serviceAccount` |
-| Cancel superseded runs | `disableConcurrentBuilds(abortPrevious)` | `concurrency` | `batch` triggers | not built in |
+| Concept | Jenkins | GitHub Actions | GitLab CI | Azure Pipelines | Cloud Build |
+|---|---|---|---|---|---|
+| Run definition | Jenkinsfile | workflow YAML | `.gitlab-ci.yml` | azure-pipelines.yml | cloudbuild.yaml |
+| Where it runs | agent, Kubernetes pod | runs-on | runner with `image:` | pool | worker pool, builder images |
+| Time limit | `options { timeout }` | `timeout-minutes` | `timeout` | `timeoutInMinutes` | `timeout` |
+| Reuse | shared library | reusable workflow (`workflow_call`, used by `ci.yml`), composite action | `include`, `extends` | template | substitutions, separate files |
+| Least privilege | credentials binding | `permissions:` | masked and protected variables, `id_tokens` | service connection | `serviceAccount` |
+| Cancel superseded runs | `disableConcurrentBuilds(abortPrevious)` | `concurrency` | `interruptible: true` | `batch` triggers | not built in |
 
 ## Dagger: the pipeline as code you can run anywhere
 `dagger/` holds the same checks (Maven verify, pipelinectl tests, assess) as a Dagger module. The CI file only installs the engine and calls `dagger call check`. Everything else is a container, so a laptop and the runner execute the same steps.
@@ -57,3 +57,17 @@ All rows are design choices. The Jenkins library, the Argo CD manifests and the 
 Trade-off: logic moves out of YAML into Go, which makes it testable and portable but adds a language and an engine to learn and run. Jenkins and Actions keep their job: triggers, secrets, approvals and the runner. Flip to plain YAML for a repo with one build step and no local-run need.
 
 Verified: `dagger call check` passes on v0.21.12 with Docker, and fails when a Java test is broken. The GitHub Actions job `dagger` passed on the pull request that added it.
+
+## Security gates and delivery observability
+The Dagger `check` runs the gates a platform team puts in front of every service, and each one failed on something real here before it passed.
+
+| Gate | Tool | What it found in this repo |
+|---|---|---|
+| Dependencies (SCA), secrets, misconfiguration | Trivy `fs`, HIGH and CRITICAL fail the run | Kubernetes base ran as root with a writable filesystem and the Jenkins image had no `USER`; both fixed. The Dagger SDK's own `grpc` pin has 3 advisories that cannot be bumped without breaking the module build, so they are listed in `.trivyignore` with the reason. |
+| Container image | Trivy `image` on the built image, unfixed CVEs ignored | 12 HIGH in stale Alpine packages; `apk upgrade` in the Dockerfile cleared them. |
+| SAST | Semgrep `p/java`, `p/python`, blocking findings fail | Clean. A planted MD5 call made it exit 1. |
+| Delivery metrics | `pipelinectl metrics --prometheus`, alert rules, Grafana dashboard | `promtool` rejected `_minutes` names; they are `_seconds` now. |
+
+Trade-off: scanning on every pull request costs about a minute of CI and a vulnerability database download, and a new advisory can turn main red with no code change. Cache the database, and keep the ignore list short, dated and justified. Flip to a nightly scan plus a PR scan of changed files only when the repo gets large.
+
+The Grafana dashboard JSON is checked for valid JSON and for metric names that match the exporter. It has not been loaded into a running Grafana.

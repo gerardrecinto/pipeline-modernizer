@@ -1,0 +1,27 @@
+groups:
+  - name: pipeline-delivery
+    rules:
+      - alert: PipelineSuccessRateLow
+        expr: pipeline_success_ratio < 0.85
+        for: 1h
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.pipeline }} succeeds {{ $value | humanizePercentage }} of builds"
+          runbook: "Read the last failures first. If one dependency or runner pool is behind most of them, fix that before touching the pipeline."
+      - alert: PipelineSlowerThanBudget
+        expr: pipeline_duration_p95_seconds > 900
+        for: 6h
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.pipeline }} p95 build is {{ $value | humanizeDuration }}"
+          runbook: "Compare to the last 30 days. A step change usually means a new slow test or a lost cache."
+      - alert: PipelineSlowToRecover
+        expr: pipeline_recovery_p50_seconds > 7200
+        for: 1d
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.pipeline }} takes {{ $value | humanizeDuration }} to go green after a failure"
+          runbook: "Ask who owns a red main. Add an owner to the pipeline and a rollback or revert rule."

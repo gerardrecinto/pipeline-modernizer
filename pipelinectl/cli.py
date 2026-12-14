@@ -26,7 +26,9 @@ def cmd_metrics(args):
         print(f"wrote {args.builds} (synthetic)")
         return 0
     m = metrics.compute(metrics.load(args.builds))
-    if args.json:
+    if args.prometheus:
+        print(metrics.to_prometheus(m, args.pipeline), end="")
+    elif args.json:
         print(json.dumps(m, indent=2))
     else:
         for k, v in m.items():
@@ -51,7 +53,7 @@ def cmd_promote(args):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="pipelinectl", description="Assess CI/CD definitions, compute delivery metrics, promote images")
     sub = p.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("assess", help="scan Jenkinsfiles, GitHub Actions, Azure Pipelines and Cloud Build files")
+    s = sub.add_parser("assess", help="scan Jenkinsfiles, GitHub Actions, GitLab CI, Azure Pipelines and Cloud Build files")
     s.add_argument("path")
     s.add_argument("--json", action="store_true")
     s.add_argument("--strict", action="store_true", help="fail on any finding, not only high")
@@ -60,6 +62,8 @@ def main(argv=None):
     s.add_argument("builds", help="JSON from Jenkins api/json, or the file to write with --sample")
     s.add_argument("--sample", action="store_true")
     s.add_argument("--json", action="store_true")
+    s.add_argument("--prometheus", action="store_true", help="print Prometheus text format (textfile collector or Pushgateway)")
+    s.add_argument("--pipeline", default="default", help="value of the pipeline label with --prometheus")
     s.set_defaults(fn=cmd_metrics)
     s = sub.add_parser("promote", help="set the image tag in a kustomize overlay")
     s.add_argument("kustomization")

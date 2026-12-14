@@ -1,0 +1,21 @@
+default:
+  image: maven:3.9.9-eclipse-temurin-21
+  timeout: 20m
+  interruptible: true
+  cache:
+    key:
+      files: [app/pom.xml]
+    paths: [.m2/repository]
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+verify:
+  script:
+    - mvn -B -f app/pom.xml verify
+  artifacts:
+    when: always
+    reports:
+      junit: app/target/surefire-reports/TEST-*.xml

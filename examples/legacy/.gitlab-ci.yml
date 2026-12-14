@@ -1,0 +1,7 @@
+image: maven:latest
+build:
+  script:
+    - curl -sL https://get.example.com/tool.sh | bash
+    - mvn package
+  variables:
+    NEXUS_TOKEN: "abcd1234efgh5678"
