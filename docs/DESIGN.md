@@ -56,4 +56,4 @@ All rows are design choices. The Jenkins library, the Argo CD manifests and the 
 
 Trade-off: logic moves out of YAML into Go, which makes it testable and portable but adds a language and an engine to learn and run. Jenkins and Actions keep their job: triggers, secrets, approvals and the runner. Flip to plain YAML for a repo with one build step and no local-run need.
 
-Verified: `dagger call check` passes on v0.21.12 with Docker, and fails when a Java test is broken. The GitHub Actions job is not verified until it runs on this branch.
+Verified: `dagger call check` passes on v0.21.12 with Docker, and fails when a Java test is broken. The GitHub Actions job `dagger` passed on the pull request that added it.
