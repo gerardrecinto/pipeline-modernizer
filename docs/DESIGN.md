@@ -42,3 +42,18 @@ All rows are design choices. The Jenkins library, the Argo CD manifests and the 
 | Reuse | shared library | reusable workflow, composite action | template | substitutions, separate files |
 | Least privilege | credentials binding | `permissions:` | service connection | `serviceAccount` |
 | Cancel superseded runs | `disableConcurrentBuilds(abortPrevious)` | `concurrency` | `batch` triggers | not built in |
+
+## Dagger: the pipeline as code you can run anywhere
+`dagger/` holds the same checks (Maven verify, pipelinectl tests, assess) as a Dagger module. The CI file only installs the engine and calls `dagger call check`. Everything else is a container, so a laptop and the runner execute the same steps.
+
+| Concept | Dagger |
+|---|---|
+| Run definition | Go functions in `dagger/main.go`, called with `dagger call` |
+| Where it runs | containers on any Docker engine; CI just hosts the engine |
+| Reuse | functions call functions; the module can be installed from another repo |
+| Caching | `CacheVolume` for `~/.m2` and pip, plus automatic layer caching (a repeat `check` took 1 second here) |
+| Parallelism | `check` runs verify, test and assess at once |
+
+Trade-off: logic moves out of YAML into Go, which makes it testable and portable but adds a language and an engine to learn and run. Jenkins and Actions keep their job: triggers, secrets, approvals and the runner. Flip to plain YAML for a repo with one build step and no local-run need.
+
+Verified: `dagger call check` passes on v0.21.12 with Docker, and fails when a Java test is broken. The GitHub Actions job is not verified until it runs on this branch.
