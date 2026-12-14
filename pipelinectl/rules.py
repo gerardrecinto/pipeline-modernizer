@@ -90,7 +90,7 @@ def github(text):
     if trigger_names & {"push", "pull_request"} and "concurrency" not in wf:
         out.append(("G003", LOW, 1, "no concurrency group: superseded runs keep burning minutes", "concurrency: group: ${{ github.workflow }}-${{ github.ref }} with cancel-in-progress."))
     for job_id, job in (wf.get("jobs") or {}).items():
-        if "timeout-minutes" not in (job or {}):
+        if "timeout-minutes" not in (job or {}) and "uses" not in (job or {}):  # a reusable workflow call sets its own
             out.append(("G004", MEDIUM, _line(text, re.escape(job_id) + r":"), f"job {job_id} has no timeout-minutes (default is 360)", "timeout-minutes: 20"))
     if "pull_request_target" in trigger_names:
         for _, _, step in _walk_steps(wf):
@@ -154,5 +154,36 @@ def cloudbuild(text):
     return out
 
 
-RULES = {"jenkins": jenkins, "github": github, "azure": azure, "cloudbuild": cloudbuild}
+def _gl_jobs(doc):
+    return {k: v for k, v in doc.items() if isinstance(v, dict) and ("script" in v or "trigger" in v) and not k.startswith(".")}
+
+
+def gitlab(text):
+    out = []
+    doc = _load(text)
+    if not isinstance(doc, dict):
+        return [("L000", HIGH, 1, "pipeline is not valid YAML", "Fix the syntax.")]
+    jobs = _gl_jobs(doc)
+    default = doc.get("default") or {}
+    images = [doc.get("image"), default.get("image")] + [j.get("image") for j in jobs.values()]
+    for img in images:
+        name = img.get("name") if isinstance(img, dict) else img
+        if isinstance(name, str) and "@sha256" not in name and (name.endswith(":latest") or ":" not in name.split("/")[-1]):
+            out.append(("L001", MEDIUM, _line(text, re.escape(name)), f"image {name} is not pinned: the build changes when the image does", "Pin a version tag or a digest."))
+    if jobs and "timeout" not in default and any("timeout" not in j for j in jobs.values()):
+        out.append(("L002", MEDIUM, 1, "a job has no timeout: it runs to the runner default (60 minutes unless changed)", "default: timeout: 20m"))
+    ln = _find(text, SECRET)
+    if ln:
+        out.append(("L003", HIGH, ln, "credential written in the pipeline file", "Use masked, protected CI/CD variables or an external secret manager."))
+    ln = _find(text, PIPE_TO_SHELL)
+    if ln:
+        out.append(("L004", HIGH, ln, "pipes a download into a shell", "Verify a checksum, or bake the tool into the job image."))
+    if jobs and not any(j.get("interruptible") for j in jobs.values()) and "interruptible" not in default:
+        out.append(("L005", LOW, 1, "no interruptible jobs: superseded pipelines keep running", "default: interruptible: true, and set false on deploy jobs."))
+    if re.search(r"\bmvn\b|\bnpm\b|\bpip\b", text) and "cache" not in text:
+        out.append(("L006", LOW, 1, "dependency tool used with no cache", "cache: key: files: [pom.xml] paths: [.m2/repository]"))
+    return out
+
+
+RULES = {"jenkins": jenkins, "github": github, "azure": azure, "cloudbuild": cloudbuild, "gitlab": gitlab}
 WEIGHT = {HIGH: 10, MEDIUM: 4, LOW: 1}

@@ -1,0 +1,5 @@
+# google.golang.org/grpc in dagger/go.mod is pinned by the Dagger Go SDK. Bumping it to a fixed version
+# breaks the module build (import cycle in the OpenTelemetry packages). Remove these when the SDK moves.
+CVE-2026-84304
+CVE-2026-84445
+GHSA-hrxh-6v49-42gf

@@ -1,0 +1,10 @@
+replicaCount: 2
+image:
+  repository: ghcr.io/gerardrecinto/demo-service
+  tag: "1.0.0"
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi

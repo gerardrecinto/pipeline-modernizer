@@ -45,6 +45,29 @@ def compute(builds):
     }
 
 
+PROM = [
+    ("success_rate", "pipeline_success_ratio", "Share of builds that succeeded."),
+    ("change_failure_rate", "pipeline_change_failure_ratio", "Share of builds that failed or were unstable."),
+    ("builds_per_day", "pipeline_builds_per_day", "Builds per day over the window."),
+    ("duration_min_p50", "pipeline_duration_p50_seconds", "Median duration of successful builds."),
+    ("duration_min_p95", "pipeline_duration_p95_seconds", "95th percentile duration of successful builds."),
+    ("mttr_min_p50", "pipeline_recovery_p50_seconds", "Median time from first failure to next success."),
+    ("mttr_min_p95", "pipeline_recovery_p95_seconds", "95th percentile time from first failure to next success."),
+]
+
+
+def to_prometheus(m, pipeline="default"):
+    """Prometheus text exposition format, for the node_exporter textfile collector or a Pushgateway."""
+    if not m.get("builds"):
+        return ""
+    label = '{pipeline="%s"}' % pipeline.replace("\\", "\\\\").replace('"', '\\"')
+    lines = []
+    for key, name, help_text in PROM:
+        lines += [f"# HELP {name} {help_text}", f"# TYPE {name} gauge", f"{name}{label} {round(m[key] * 60, 1) if name.endswith('_seconds') else m[key]}"]
+    lines += ["# HELP pipeline_builds Builds in the window.", "# TYPE pipeline_builds gauge", f"pipeline_builds{label} {m['builds']}"]
+    return "\n".join(lines) + "\n"
+
+
 def sample(seed=3, days=30, per_day=12):
     """Synthetic history: duration creeps up after day 15 (a slow dependency), failures cluster."""
     rng = random.Random(seed)
