@@ -28,9 +28,9 @@ With Docker and the [Dagger CLI](https://docs.dagger.io/install): `dagger call c
 | `docs/ASSESSMENT.md` | How to assess an estate in a week: inventory, measure, interview, whiteboard |
 | `docs/DESIGN.md` | Target architecture, each decision with its alternative and cost, migration phases, tool concept mapping |
 
-## Job requirements to code
+## Skill tree
 
-| Requirement | Where |
+| Skill | Where |
 |---|---|
 | Design and modernize CI/CD, not just use it | `vars/`, `jenkins/`, `docs/DESIGN.md` |
 | Assess current processes, recommend improvements | `pipelinectl assess`, `docs/ASSESSMENT.md` |
